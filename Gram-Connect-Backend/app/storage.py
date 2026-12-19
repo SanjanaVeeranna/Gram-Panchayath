@@ -8,19 +8,17 @@ from .supabase_client import get_admin_client
 _EXT = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
 
 
-async def read_image(file: UploadFile | None, *, label: str = "photograph") -> tuple[bytes, str]:
-    """Validates an uploaded image; returns (bytes, content_type)."""
+async def read_image(file: UploadFile | None) -> tuple[bytes, str] | None:
+    """Validates an optional uploaded image; returns (bytes, content_type), or None if no photo was sent.
+    There is deliberately no size limit here."""
     if file is None or not file.filename:
-        raise HTTPException(status_code=422, detail=f"Please upload a {label}.")
+        return None
     ctype = (file.content_type or "").lower()
     if not ctype.startswith("image/"):
         raise HTTPException(status_code=422, detail="Please select a valid image file.")
-    max_bytes = get_settings().max_image_bytes
-    data = await file.read(max_bytes + 1)
-    if len(data) > max_bytes:
-        raise HTTPException(status_code=413, detail="Image must be 3 MB or smaller.")
+    data = await file.read()
     if not data:
-        raise HTTPException(status_code=422, detail="The uploaded image is empty.")
+        return None
     return data, ctype
 
 

@@ -11,7 +11,6 @@ class Settings(BaseSettings):
     supabase_service_role_key: str
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
     storage_bucket: str = "complaint-photos"
-    max_image_bytes: int = 3 * 1024 * 1024
 
     @property
     def cors_origin_list(self) -> list[str]:

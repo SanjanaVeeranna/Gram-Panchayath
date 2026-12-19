@@ -83,10 +83,11 @@ async def create_complaint(
         raise HTTPException(status_code=422, detail="Please describe the problem.")
     if not address and (latitude is None or longitude is None):
         raise HTTPException(status_code=422, detail="Please enter an address or capture your location.")
-    data, ctype = await read_image(photo)
+    image = await read_image(photo)
 
     cid = _new_id()
-    url = upload_image(f"{cid}/problem.{ext_for(ctype)}", data, ctype)
+    # The photo is optional; the column is NOT NULL, so "no photo" is stored as "".
+    url = upload_image(f"{cid}/problem.{ext_for(image[1])}", *image) if image else ""
     row = {
         "id": cid,
         "category": category.strip(),
@@ -136,8 +137,8 @@ async def solve_complaint(
     current = _get_or_404(complaint_id)
     if current["status"] != "Accepted":
         raise HTTPException(status_code=409, detail="Only accepted complaints can be marked as solved.")
-    data, ctype = await read_image(solvedPhoto, label="photograph of the completed work")
-    url = upload_image(f"{complaint_id}/solved.{ext_for(ctype)}", data, ctype)
+    image = await read_image(solvedPhoto)
+    url = upload_image(f"{complaint_id}/solved.{ext_for(image[1])}", *image) if image else None
     row = _transition(
         complaint_id,
         "Accepted",

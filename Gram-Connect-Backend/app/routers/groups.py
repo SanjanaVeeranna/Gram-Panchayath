@@ -3,7 +3,7 @@ import secrets
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..schemas import GroupBody
-from ..security import CurrentUser, require_member, require_member_or_shg
+from ..security import CurrentUser, require_member_or_shg
 from ..supabase_client import get_admin_client
 
 router = APIRouter()
@@ -54,7 +54,7 @@ def create_group(body: GroupBody, user: CurrentUser = Depends(require_member_or_
 
 
 @router.delete("/{group_id}")
-def delete_group(group_id: str, _: CurrentUser = Depends(require_member)):
+def delete_group(group_id: str, _: CurrentUser = Depends(require_member_or_shg)):
     res = get_admin_client().table(TABLE).delete().eq("id", group_id).execute()
     if not res.data:
         raise HTTPException(status_code=404, detail="Group not found.")
