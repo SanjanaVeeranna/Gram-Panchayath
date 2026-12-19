@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+supabase>=2.10
+python-multipart>=0.0.9
+pydantic>=2.7
+pydantic-settings>=2.3
+
+truststore>=0.9
