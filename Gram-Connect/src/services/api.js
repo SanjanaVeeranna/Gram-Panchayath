@@ -29,11 +29,6 @@ async function request(path, { method = 'GET', token, json, formData } = {}) {
   return data;
 }
 
-// The UI hands over images as (compressed) data URLs; the API wants file uploads.
-async function dataUrlToBlob(dataUrl) {
-  return (await fetch(dataUrl)).blob();
-}
-
 const authHttp = (base) => ({
   signup: (body) => request(`${base}/signup`, { method: 'POST', json: body }),
   login: (body) => request(`${base}/login`, { method: 'POST', json: body }),
@@ -50,13 +45,13 @@ const http = {
     async create({ photo, ...fields }) {
       const fd = new FormData();
       for (const [k, v] of Object.entries(fields)) if (v !== null && v !== undefined && v !== '') fd.append(k, String(v));
-      fd.append('photo', await dataUrlToBlob(photo), 'problem.jpg');
+      if (photo) fd.append('photo', photo, photo.name || 'problem.jpg'); // optional, original file, any size
       return request('/api/complaints', { method: 'POST', formData: fd });
     },
     accept: (id, token) => request(`/api/complaints/${enc(id)}/accept`, { method: 'POST', token }),
     async solve(id, { solvedPhoto, resolution }, token) {
       const fd = new FormData();
-      fd.append('solvedPhoto', await dataUrlToBlob(solvedPhoto), 'solved.jpg');
+      if (solvedPhoto) fd.append('solvedPhoto', solvedPhoto, solvedPhoto.name || 'solved.jpg');
       fd.append('resolution', resolution || '');
       return request(`/api/complaints/${enc(id)}/solve`, { method: 'POST', token, formData: fd });
     },

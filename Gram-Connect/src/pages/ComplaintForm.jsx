@@ -4,8 +4,9 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../services/api.js';
 import { CATEGORIES } from '../utils/constants.js';
-import { compressImage, readAsDataURL, validateImage } from '../utils/image.js';
+import { readAsDataURL, validateImage } from '../utils/image.js';
 import BackButton from '../components/BackButton.jsx';
+import Spinner from '../components/Spinner.jsx';
 
 export default function ComplaintForm() {
   const { categoryKey } = useParams();
@@ -58,7 +59,7 @@ export default function ComplaintForm() {
     e.preventDefault();
     setError('');
     const desc = description.trim(), addr = address.trim();
-    if (!desc || !photo || (!addr && !location)) { setError(t('form.required')); return; }
+    if (!desc || (!addr && !location)) { setError(t('form.required')); return; }
     setBusy(true);
     try {
       const data = await api.complaints.create({
@@ -69,7 +70,7 @@ export default function ComplaintForm() {
         address: addr,
         latitude: location?.latitude ?? null,
         longitude: location?.longitude ?? null,
-        photo: await compressImage(photo),
+        photo, // optional; original file, any size
       });
       showToast(t('reg.title'));
       navigate(`/registered/${encodeURIComponent(data.complaint.id)}`);
@@ -90,7 +91,7 @@ export default function ComplaintForm() {
           </div>
           <div className="field">
             <label htmlFor="photo">{t('form.photo')}</label>
-            <input id="photo" type="file" accept="image/*" required onChange={onPhotoChange} />
+            <input id="photo" type="file" accept="image/*" onChange={onPhotoChange} />
             <div className="hint">{t('form.photoHint')}</div>
             {preview && <img className="preview" src={preview} alt={t('form.photoAlt')} />}
           </div>
@@ -102,7 +103,7 @@ export default function ComplaintForm() {
               <div className="coords">{t(locStatus.key, locStatus.vars)}</div>
             </div>
           </div>
-          <button className="btn success" type="submit" disabled={busy}>{t('form.submit')}</button>
+          <button className="btn success" type="submit" disabled={busy}>{busy && <Spinner small />}{t('form.submit')}</button>
           <div className="error" role="alert">{error}</div>
         </form>
       </div>

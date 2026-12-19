@@ -1,6 +1,7 @@
 // Mock backend persisted in localStorage. Mirrors the shape the real REST API
 // will return, so swapping to real HTTP calls later only touches services/api.js.
 import { STATUS } from '../utils/constants.js';
+import { compressImage } from '../utils/image.js';
 
 const KEYS = {
   complaints: 'gc_complaints',
@@ -66,6 +67,7 @@ export const mockApi = {
       const complaint = {
         id: newComplaintId(),
         ...payload,
+        photo: payload.photo ? await compressImage(payload.photo) : '',
         status: STATUS.PENDING,
         statusMessage: 'Complaint is waiting for review by Gram Panchayat Members.',
         submittedAt: new Date().toISOString(),
@@ -86,6 +88,7 @@ export const mockApi = {
     async solve(id, { solvedPhoto, resolution }, token) {
       await delay();
       authCheck(token, 'member');
+      solvedPhoto = solvedPhoto ? await compressImage(solvedPhoto) : null;
       return update(id, (c) => ({
         ...c,
         status: STATUS.SOLVED,
@@ -126,7 +129,7 @@ export const mockApi = {
     },
     async remove(id, token) {
       await delay();
-      authCheck(token, 'member');
+      authCheck(token);
       write(KEYS.groups, read(KEYS.groups).filter((g) => g.id !== id));
       return { message: 'Deleted' };
     },

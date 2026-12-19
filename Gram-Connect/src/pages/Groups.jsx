@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../services/api.js';
 import { ROLES } from '../utils/constants.js';
 import BackButton from '../components/BackButton.jsx';
+import Spinner from '../components/Spinner.jsx';
 import { useFormatDate } from '../components/ComplaintParts.jsx';
 
 const EMPTY_FORM = {
@@ -93,7 +94,7 @@ function GroupForm({ onSaved, onCancel, token }) {
 
         <div className="error" role="alert">{error}</div>
         <div className="inline-actions">
-          <button className="btn success" type="submit" disabled={busy}>{t('shg.save')}</button>
+          <button className="btn success" type="submit" disabled={busy}>{busy && <Spinner small />}{t('shg.save')}</button>
           <button className="btn soft" type="button" onClick={onCancel}>{t('common.cancel')}</button>
         </div>
       </form>
@@ -108,7 +109,6 @@ export default function Groups() {
   const showToast = useToast();
   const navigate = useNavigate();
 
-  const isMember = Boolean(tokens[ROLES.MEMBER]);
   const isShg = Boolean(tokens[ROLES.SHG]);
   const token = tokens[ROLES.SHG] || tokens[ROLES.MEMBER];
   const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -116,6 +116,7 @@ export default function Groups() {
   const [groups, setGroups] = useState(null);
   const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [deletingId, setDeletingId] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -132,11 +133,13 @@ export default function Groups() {
 
   async function remove(id) {
     if (!window.confirm(t('shg.confirmDelete'))) return;
+    setDeletingId(id);
     try {
-      await api.groups.remove(id, tokens[ROLES.MEMBER]);
+      await api.groups.remove(id, token);
       await load();
       showToast(t('shg.deleted'));
     } catch (e) { showToast(e.message || t('toast.genericFail')); }
+    finally { setDeletingId(''); }
   }
 
   return (
@@ -156,7 +159,7 @@ export default function Groups() {
 
       <div className="group-list">
         {error && <div className="empty">{error}</div>}
-        {!error && groups === null && <div className="loading">…</div>}
+        {!error && groups === null && <Spinner label={t('common.loading')} />}
         {groups && !groups.length && <div className="empty">{t('shg.empty')}</div>}
         {groups?.map((g) => (
           <article className="item-card" key={g.id}>
@@ -184,11 +187,11 @@ export default function Groups() {
               ))}
             </div>
             <div className="meta" style={{ marginTop: 12 }}>{t('shg.added')} {fmt(g.createdAt)}</div>
-            {isMember && (
-              <div className="item-actions">
-                <button className="btn danger" type="button" onClick={() => remove(g.id)}>{t('shg.deleteGroup')}</button>
-              </div>
-            )}
+            <div className="item-actions">
+              <button className="btn danger" type="button" disabled={deletingId === g.id} onClick={() => remove(g.id)}>
+                {deletingId === g.id && <Spinner small />}{t('shg.deleteGroup')}
+              </button>
+            </div>
           </article>
         ))}
       </div>

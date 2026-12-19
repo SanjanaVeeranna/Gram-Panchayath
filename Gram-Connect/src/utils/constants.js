@@ -8,5 +8,4 @@ export const CATEGORIES = [
 ];
 
 export const STATUS = { PENDING: 'Pending', ACCEPTED: 'Accepted', SOLVED: 'Solved' };
-export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 export const ROLES = { MEMBER: 'member', SHG: 'shg' };

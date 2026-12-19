@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import Spinner from './Spinner.jsx';
 
 /** Shared login / sign-up panel used by both the Member and SHG portals. */
 export default function AuthPanel({ role, title, subtitle, placeholderId, createdKey, onLoggedIn }) {
@@ -61,7 +62,7 @@ export default function AuthPanel({ role, title, subtitle, placeholderId, create
             <input id={`${role}-uid`} autoComplete="username" required value={loginData.userId} onChange={setL('userId')} placeholder={t('auth.userIdPh')} /></div>
           <div className="field"><label htmlFor={`${role}-pw`}>{t('auth.password')}</label>
             <input id={`${role}-pw`} type="password" autoComplete="current-password" required value={loginData.password} onChange={setL('password')} placeholder={t('auth.passwordPh')} /></div>
-          <button className="btn primary" type="submit" disabled={busy}>{t('auth.loginBtn')}</button>
+          <button className="btn primary" type="submit" disabled={busy}>{busy && <Spinner small />}{t('auth.loginBtn')}</button>
           <div className="error" role="alert">{error}</div>
         </form>
       ) : (
@@ -74,7 +75,7 @@ export default function AuthPanel({ role, title, subtitle, placeholderId, create
             <input id={`${role}-spw`} type="password" required minLength={6} maxLength={128} autoComplete="new-password" value={signupData.password} onChange={setS('password')} placeholder={t('auth.minChars')} /></div>
           <div className="field"><label htmlFor={`${role}-scpw`}>{t('auth.confirmPw')}</label>
             <input id={`${role}-scpw`} type="password" required minLength={6} maxLength={128} autoComplete="new-password" value={signupData.confirm} onChange={setS('confirm')} placeholder={t('auth.reenter')} /></div>
-          <button className="btn success" type="submit" disabled={busy}>{t('auth.signupBtn')}</button>
+          <button className="btn success" type="submit" disabled={busy}>{busy && <Spinner small />}{t('auth.signupBtn')}</button>
           <div className="error" role="alert">{error}</div>
         </form>
       )}

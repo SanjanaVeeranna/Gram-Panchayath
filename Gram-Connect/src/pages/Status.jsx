@@ -6,6 +6,7 @@ import { api } from '../services/api.js';
 import { STATUS } from '../utils/constants.js';
 import BackButton from '../components/BackButton.jsx';
 import Photo from '../components/Photo.jsx';
+import Spinner from '../components/Spinner.jsx';
 import { LocationMeta, StatusBadge, Stars, useFormatDate } from '../components/ComplaintParts.jsx';
 
 function FeedbackForm({ id, onDone }) {
@@ -38,7 +39,7 @@ function FeedbackForm({ id, onDone }) {
       </select>
       <label htmlFor={`fb-${id}`}>{t('fb.comments')}</label>
       <textarea id={`fb-${id}`} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('fb.commentsPh')} />
-      <button className="btn primary" type="submit" disabled={busy}>{t('fb.submit')}</button>
+      <button className="btn primary" type="submit" disabled={busy}>{busy && <Spinner small />}{t('fb.submit')}</button>
     </form>
   );
 }
@@ -67,7 +68,7 @@ export default function Status() {
       <div className="page-heading"><h2>{t('status.title')}</h2><p>{t('status.sub')}</p></div>
       <div className="complaint-list">
         {error && <div className="empty">{error}</div>}
-        {!error && items === null && <div className="loading">…</div>}
+        {!error && items === null && <Spinner label={t('common.loading')} />}
         {items && !items.length && <div className="empty">{t('status.empty')}</div>}
         {items?.map((c) => (
           <article key={c.id} className="item-card">

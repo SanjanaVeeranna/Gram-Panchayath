@@ -1,9 +1,6 @@
-import { MAX_IMAGE_BYTES } from './constants.js';
-
-/** Validates an image file. Returns an i18n error key or null. */
+/** Validates an image file (type only; there is no size limit). Returns an i18n error key or null. */
 export function validateImage(file) {
   if (!file.type.startsWith('image/')) return 'toast.invalidImage';
-  if (file.size > MAX_IMAGE_BYTES) return 'toast.imageTooBig';
   return null;
 }
 
@@ -17,7 +14,7 @@ export function readAsDataURL(file) {
   });
 }
 
-/** Downscales an image so mock storage (localStorage) stays small. */
+/** Downscales an image. Only used by the offline mock API (localStorage); the real API gets the original file. */
 export async function compressImage(file, maxSize = 900, quality = 0.8) {
   const src = await readAsDataURL(file);
   const img = await new Promise((resolve, reject) => {

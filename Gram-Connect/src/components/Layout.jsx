@@ -12,7 +12,7 @@ export default function Layout() {
     <>
       <header className="site-header">
         <Link to="/" className="brand">
-          <div className="logo">YOUR<br />LOGO</div>
+          <img className="logo" src="/logo.png" alt="GramConnect logo" width="56" height="56" />
           <div>
             <h1>GramConnect</h1>
             <p>{t('brand.tagline')}</p>
